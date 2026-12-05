@@ -1,6 +1,6 @@
 all : test
 
-CFLAGS:=-I../rawdraw
+CFLAGS:=-I../rawdraw -Os
 LDFLAGS:=-lX11
 
 test : test.c

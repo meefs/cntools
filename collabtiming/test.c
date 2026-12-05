@@ -10,19 +10,24 @@ void HandleMotion( int x, int y, int mask ) { }
 int HandleDestroy() { return 0; }
 
 
+int synchafter = 0;
 int txfail = 40;
+
+/* GENREAL NOTE
+  While this tests, it can also be used to finetune the strategy.  So you can iteratively test the code and see what strategies do well.
+*/
+//#define MONITOR_FOR_FINETUNE
 
 // Testing in Microseconds.
 #define MAX_CHANNELS 40
 #define TARGET_CHANNEL_TIME 4000
 #define SEEDPING (TARGET_CHANNEL_TIME/100)
-#define SUPPORT_SNOOKER
 
 #include "collabtiming.h"
 
-#define TIMERS 2
-#define SUBUPDATES 16
-#define TIMECOMPRESSION 100
+#define TIMERS 10
+#define SUBUPDATES 1024
+#define TIMECOMPRESSION 10
 collabtimer timers[TIMERS];
 
 uint32_t NowUS()
@@ -53,7 +58,21 @@ void CollabChannelChange( collabtimer * c, int channel )
 	// No need to do anything.
 }
 
+void ResetCollab()
+{
+	memset( timers, 0, sizeof(timers) );
 
+	for( int t = 0; t < TIMERS; t++ )
+	{
+		timers[t].channel = rand()%MAX_CHANNELS;
+	}
+	static uint64_t totalsa;
+	static uint64_t totalres;
+	totalsa += synchafter;
+	totalres++;
+	printf( "SA: %ld/%ld -> %f\n", totalsa, totalres, totalsa/(double)totalres);
+	synchafter = 0;
+}
 
 
 int main()
@@ -62,10 +81,8 @@ int main()
 	uint32_t Now = NowUS();
 	uint32_t Last = Now;
 
-	for( int t = 0; t < TIMERS; t++ )
-	{
-		timers[t].channel = rand()%MAX_CHANNELS;
-	}
+
+	ResetCollab();
 
 	while(CNFGHandleInput())
 	{
@@ -82,14 +99,30 @@ int main()
 		uint32_t Delta = Now - Last;
 		uint32_t dtSub = Delta / SUBUPDATES;
 
+		int synch = 1;
+
 		for( int subUpdate = 0; subUpdate < SUBUPDATES; subUpdate++ )
 		{
 			Last += dtSub;
 
+			int onch = timers[0].channel;
+
 			for( int i = 0; i < TIMERS; i++ )
 			{
-				CollabUpdate( timers + i, dtSub );
+				collabtimer * c = timers + i;
+				CollabUpdate( c, dtSub );
+				if( c->channel != onch || c->confidence < MAX_CHANNELS ) synch = 0;
 			}
+#ifdef MONITOR_FOR_FINETUNE
+			if( synch )
+			{
+				ResetCollab();
+			}
+			else
+			{
+				synchafter += dtSub;
+			}
+#endif
 		}
 
 		CNFGPenX = 1;
@@ -97,7 +130,6 @@ int main()
 		char cts[1024];
 		sprintf( cts, "TX Fail: %d   DT:%3d  DTS:%3d\n", txfail, Delta, dtSub );
 		CNFGDrawText( cts, 4 );
-		
 
 		for( int t = 0; t < TIMERS; t++ )
 		{
@@ -107,40 +139,15 @@ int main()
 			sprintf( cts, "%2d %c Con%2d Ch%2d Remain%8d  R2X%8d", t, c->rxthisframe?'R':' ', c->confidence, c->channel, c->timeRemainingOnChannel, c->timeRemainingBeforeTransmit );
 			CNFGDrawText( cts, 4 );
 		}
-#if 0
 
-		CNFGPenX = 1; CNFGPenY = 1;
-		CNFGDrawText( "Hello, World", 2 );
-		//Draw a white pixel at 30, 30 
-		CNFGTackPixel( 30, 30 );         
-
-		//Draw a line from 50,50 to 100,50
-		CNFGTackSegment( 50, 50, 100, 50 );
-
-		//Dark Red Color Select
-		CNFGColor( 0x800000FF ); 
-
-		//Draw 50x50 box starting at 100,50
-		CNFGTackRectangle( 100, 50, 150, 100 ); 
-
-		//Bright Purple Select
-		CNFGColor( 0x800000FF ); 
-
-		//Draw a triangle
-		RDPoint points[3] = { { 30, 36}, {20, 50}, { 40, 50 } };
-		CNFGTackPoly( points, 3 );
-
-		//Draw a bunch of random pixels as a blitted image.
+		if( synch )
 		{
-			static uint32_t data[64*64];
-			int x, y;
-
-			for( y = 0; y < 64; y++ ) for( x = 0; x < 64; x++ )
-				data[x+y*64] = 0xff | (rand()<<8);
-
-			CNFGBlitImage( data, 150, 30, 64, 64 );
+			CNFGPenY = TIMERS * 40 + 40;
+			CNFGDrawText( "SYNCH", 4 );
 		}
-#endif
+
+		//printf( "%d %d\n", (int)(timers[0].timeRemainingOnChannel-timers[1].timeRemainingOnChannel), timers[0].estavgping );
+		
 		//Display the image and wait for time to display next frame.
 		CNFGSwapBuffers();
 	}
