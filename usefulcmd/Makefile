@@ -4,7 +4,7 @@ EXTRAS:=serterm
 all : $(TARGETS)
 
 dyngraph : dyngraph.c
-	gcc  -I../rawdraw -o $@ $^ -lX11 -lm
+	gcc  -I../rawdraw -o $@ $^ -lX11 -lGL -lm
 
 latencytest : latencytest.c
 	gcc -o $@ $^ -lpthread -O3 -s -Wno-unused-result

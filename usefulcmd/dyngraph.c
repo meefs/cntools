@@ -1,5 +1,6 @@
 //Make it so we don't need to include any other C files in our build.
 #define CNFG_IMPLEMENTATION
+#define CNFGOGL
 
 #include "rawdraw_sf.h"
 #include "os_generic.h"
@@ -92,7 +93,7 @@ double SimpleReadNumber( char ** number_ptr, double defaultNumber, int override_
 
 #define MAX_SETS 512
 
-uint32_t palette[MAX_SETS] = {
+uint32_t palette[] = {
 	0xa5c266ff,
 	0x628dfcff,
 	0xcba08dff,
