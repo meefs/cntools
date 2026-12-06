@@ -1,10 +1,13 @@
-TARGETS:=slowpipe hex2eng scatter2svg chexdump synczcat prependtime dyngraph latencytest
+TARGETS:=slowpipe hex2eng scatter2svg chexdump synczcat prependtime dyngraph latencytest setbaud
 EXTRAS:=serterm
 
 all : $(TARGETS)
 
 dyngraph : dyngraph.c
 	gcc  -I../rawdraw -o $@ $^ -lX11 -lGL -lm
+
+setbaud : setbaud.o
+	gcc -o $@ $^
 
 latencytest : latencytest.c
 	gcc -o $@ $^ -lpthread -O3 -s -Wno-unused-result

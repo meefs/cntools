@@ -63,6 +63,7 @@ double SimpleReadNumber( char ** number_ptr, double defaultNumber, int override_
 			number+=2;
 			if( nc == 0 ) { *number_ptr = number-1; return 0; }
 			else if( nc == 'x' ) radix = 16;
+			else if( nc == '.' ) number -= 2; // "0.5" is a decimal fraction, not octal - rewind so strtod sees the whole token
 			else if( nc == ' ' || nc == '\t' || nc == ',' || nc == ';' ) { *number_ptr = number-1; return 0; }
 			else if( nc == 'b' ) radix = 2;
 			else { number--; radix = 8; }
@@ -135,7 +136,7 @@ int    has_tlast[MAX_SETS];
 int main( int argc, char ** argv )
 {
 	int opt;
-    while ((opt = getopt(argc, argv, "l:shun:x:")) != -1) {
+    while ((opt = getopt(argc, argv, "l:sehun:x:")) != -1) {
         switch (opt) {
 		case 'l':
 			char * oain = optarg;
@@ -169,7 +170,7 @@ int main( int argc, char ** argv )
 		}
 		failure:
         default: /* '?' */
-            fprintf(stderr, "Usage: %s [-h (hex mode)] [-u (unique range)] [-n min] [-x max] [-s (suppress output duplication)] [-l line-graph-mode-depth]\n", argv[0]);
+            fprintf(stderr, "Usage: %s [-e (hex mode)] [-u (unique range)] [-n min] [-x max] [-s (suppress output duplication)] [-l line-graph-mode-depth]\n", argv[0]);
 			return -1;
         }
     }
@@ -266,7 +267,7 @@ int main( int argc, char ** argv )
 		for( n = 0; n < highest_sets; n++ )
 		{
 			tmin[n] = DBL_MAX;
-			tmax[n] = DBL_MIN;
+			tmax[n] = -DBL_MAX;
 			tavgs[n] = 0;
 			tcnts[n] = 0;
 			tstds[n] = 0;
@@ -322,7 +323,7 @@ int main( int argc, char ** argv )
 
 
 		double gmin = DBL_MAX;
-		double gmax = DBL_MIN;
+		double gmax = -DBL_MAX;
 
 		for( n = 0; n < highest_sets; n++ )
 		{
