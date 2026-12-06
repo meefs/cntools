@@ -1,6 +1,13 @@
 #ifndef _COLLABTIMING_H
 #define _COLLABTIMING_H
 
+// TODO:
+//   When the sender has no confience
+//   it will send a time to change channels
+//   the receiver will assume it will be the next
+//   channel, but in fact it will not be, it will
+//   be a random channel.
+//   consider this for future improvements.
 
 #include <stdint.h>
 

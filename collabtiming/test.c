@@ -11,21 +11,22 @@ int HandleDestroy() { return 0; }
 
 
 int synchafter = 0;
-int txfail = 40;
+int txfail = 30;
 
 /* GENREAL NOTE
   While this tests, it can also be used to finetune the strategy.  So you can iteratively test the code and see what strategies do well.
+  This is how I Tuned the algorithm.
 */
 //#define MONITOR_FOR_FINETUNE
 
 // Testing in Microseconds.
 #define MAX_CHANNELS 40
-#define TARGET_CHANNEL_TIME 4000
+#define TARGET_CHANNEL_TIME 40000
 #define SEEDPING (TARGET_CHANNEL_TIME/100)
 
 #include "collabtiming.h"
 
-#define TIMERS 10
+#define TIMERS 2
 #define SUBUPDATES 1024
 #define TIMECOMPRESSION 10
 collabtimer timers[TIMERS];
